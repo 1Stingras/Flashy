@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flashy | Study Smart</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body class="dark-theme">
+    <nav class="SidePanel">
+        <div class="Logo">⚡</div>
+        <div class="SidePanelFrame">
+            <button class="NavBtn" id="YourSets" title="Your Sets">🗂️</button>
+            <button class="NavBtn" id="CreateNewSet" title="Create New Set">➕</button>
+        </div>
+    </nav>
+
+    <main class="MainBody" id="MainBody">
+        </main>
+
+    <script>
+        const StorageKey = "FLASHY_DATA_SET";
+        
+        function getUserId() {
+            let userId = localStorage.getItem('user_id') || 'user-' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('user_id', userId);
+            return userId;
+        }
+
+        const currentVisitor = getUserId();
+        let QuestionTable = { "Cards": {} };
+
+        // Load Data
+        try {
+            const saved = localStorage.getItem(currentVisitor + StorageKey);
+            if (saved) QuestionTable = JSON.parse(saved);
+        } catch (e) { console.warn("Load failed", e); }
+
+        const QuestionTemplate = `
+            <div class="NewQuestion card-entry">
+                <div class="QuestionText">
+                    <div class="answer-box q-input" contenteditable="true" placeholder="Type your question..."></div>
+                    <div class="answer-box a-input" contenteditable="true" placeholder="Type the answer..."></div>
+                    <button type="button" class="post-btn" onclick="AddQuestionToTable(this)">Post Question</button>
+                </div>
+            </div>`;
+
+        const QuestionSetUpUI = `
+            <div class="CreateNewSetUi">
+                <header class="UIHeader">
+                    <input type="text" placeholder="Set Title (e.g. Biology 101)" class="TitleForCreate">
+                </header>
+                <div class="QuestionAdder" id="QuestionAdder">
+                    <div class="AddSetContainer">
+                        <button type="button" class="AddSetBtn" onclick="addQuestion()">
+                            <span class="plus-icon">+</span> Add New Card
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+
+        const MainBody = document.getElementById("MainBody");
+
+        document.getElementById("CreateNewSet").addEventListener("click", () => {
+            MainBody.innerHTML = QuestionSetUpUI;
+        });
+
+        function addQuestion() {
+            const container = document.querySelector(".AddSetContainer");
+            container.insertAdjacentHTML('beforebegin', QuestionTemplate);
+        }
+
+        function AddQuestionToTable(button) {
+            const parent = button.parentElement;
+            const qInput = parent.querySelector('.q-input');
+            const aInput = parent.querySelector('.a-input');
+
+            const Question = qInput.innerText.trim();
+            const Answer = aInput.innerText.trim();
+
+            if(!Question || !Answer) return alert("Fill both sides!");
+
+            const newId = Date.now();
+            QuestionTable["Cards"][newId] = { Question, Answer };
+
+            localStorage.setItem(currentVisitor + StorageKey, JSON.stringify(QuestionTable));
+            
+            // Visual feedback
+            button.innerText = "Saved! ✓";
+            button.style.backgroundColor = "var(--success)";
+            setTimeout(() => { button.innerText = "Post Question"; button.style.backgroundColor = ""; }, 2000);
+        }
+    </script>
+</body>
+</html>
